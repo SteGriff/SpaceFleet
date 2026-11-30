@@ -4,7 +4,11 @@
         Sub ShipRoster(You As Human, Feedback As Action(Of String))
 
             Console.WriteLine("Now building the """ & You.CurrentlyBuilding.DesignName.ToUpper & """ design")
-            Console.WriteLine("Ships are produced on " & You.ConstructionPlanet.Name)
+            If You.ConstructionPlanet Is Nothing Then
+                Console.WriteLine("Ship construction is paused: no planet is available.")
+            Else
+                Console.WriteLine("Ships are produced on " & You.ConstructionPlanet.Name)
+            End If
             Console.WriteLine()
 
             'Console.WriteLine("[Laser/Driver/Missiles]")
@@ -51,7 +55,11 @@
             Dim SelectedPlanet = SelectPlanet(Planets)
 
             If SelectedPlanet Is Nothing Then
-                Feedback("ships will continue to be built on " & ConstructionPlanet.Name)
+                If ConstructionPlanet Is Nothing Then
+                    Feedback("ship construction remains paused")
+                Else
+                    Feedback("ships will continue to be built on " & ConstructionPlanet.Name)
+                End If
                 Return
             End If
 

@@ -2,11 +2,11 @@
 
 **Prepared:** 2026-11-30
 
-**Scope:** Repository structure, `TODO.md`, project instructions, current application/model boundaries, and checked-in tests. This is a source review, not a full runtime audit. On 2026-11-30, the solution built and all 17 tests passed using the installed .NET 10 SDK; a preceding build reported three warnings.
+**Scope:** Repository structure, `TODO.md`, project instructions, current application/model boundaries, and checked-in tests. This is a source review, not a full runtime audit. On 2026-11-30, the solution built and all 28 tests passed using the installed .NET 10 SDK; a build reported three existing warnings.
 
 ## Executive summary
 
-The repository is a small, understandable .NET 10 Visual Basic console game with a solution, build/test instructions, and some useful deterministic seams. Feature rules remain underspecified, state updates span mutable lists, and console APIs are embedded across game and presentation code. The disband/movement bug now has a focused fix and regression tests; the next direct step is to clarify planet capture rules and add targeted coverage before larger architectural changes.
+The repository is a small, understandable .NET 10 Visual Basic console game with a solution, build/test instructions, and some useful deterministic seams. State updates span mutable lists, and console APIs are embedded across game and presentation code. Fleet disbanding and planet capture now have focused fixes and regression tests; weekly ship renaming and incremental I/O abstraction remain open.
 
 ## Prioritized gaps and risks
 
@@ -16,17 +16,17 @@ The disband/movement fix prevents stationary siblings from immediately re-mergin
 
 **Evidence:** `SpaceFleet\Ships\ShipOrgUnit.vb` (`DisbandFleet`, `Associate`, `Absorb`, `RemoveShip`, movement interaction methods); `SpaceFleetTests\Ships\ShipOrgUnitTests.vb`.
 
-### High: planet capture behavior is not specified or fully modeled
+### Addressed: planet capture and ownership transfer
 
-The TODO asks whether an uninhabited planet is captured instantly. Current arrival handling calls `PlanetLanding.Land`, whose conquest path always reports success and calls `Planet.Claim`; there is no duration, interruption, or contest rule. `Planet.Claim` adds the planet to the new owner's list but does not remove it from an old owner's list, which risks stale ownership rosters when capturing an inhabited planet.
+`PlanetCapture` resolves arrivals after combat: empty planets are immediate, inhabited planets require an uncontested week held by the same player, and hostile survivors block capture. Transfers update owners, rosters, construction sites, territory, and shared galaxy/star references. Losing the human's last planet ends the game; an enemy without planets cannot build ships. Occupation continuity is evaluated at weekly boundaries, with battles interrupting progress.
 
-**Evidence:** `SpaceFleet\SpaceFleet.vb` (`ProcessMovement`); `SpaceFleet\Space\PlanetLanding.vb`; `SpaceFleet\Space\Planet.vb` (`Claim`, `ClaimableBy`).
+**Evidence:** `SpaceFleet\SpaceFleet.vb`; `SpaceFleet\Space\PlanetCapture.vb`; `SpaceFleet\Space\Planet.vb` (`Claim`, `ClaimableBy`); `SpaceFleetTests\PlanetCaptureTests.vb`.
 
 ### High: non-interactive testing is obstructed by static console access
 
 Many user-facing operations use `Console` directly, including clear/color/cursor behavior, rendering, prompts, and reads. Existing seams (for example a wait action for reports and a read delegate for battle) are local and inconsistent. This makes tests vulnerable to blocking input and global console state, and complicates any non-terminal output target.
 
-**Evidence:** direct console calls in `SpaceFleet\SpaceFleet.vb`, `SpaceFleet\Combat\SpaceBattle.vb`, `SpaceFleet\Space\PlanetLanding.vb`, `SpaceFleet\Ships\ShipOrgUnit.vb`, `SpaceFleet\Ships\Ship.vb`, `SpaceFleet\Space\Planet.vb`, and `SpaceFleet\Players\Race.vb`.
+**Evidence:** direct console calls in `SpaceFleet\SpaceFleet.vb`, `SpaceFleet\Combat\SpaceBattle.vb`, `SpaceFleet\Ships\ShipOrgUnit.vb`, `SpaceFleet\Ships\Ship.vb`, `SpaceFleet\Space\Planet.vb`, and `SpaceFleet\Players\Race.vb`.
 
 ### Medium: weekly ship renaming has identity/design ambiguity
 
@@ -36,7 +36,7 @@ The requirement correctly distinguishes a ship's designation from `DesignName`, 
 
 ### Medium: test inventory and confidence are unclear
 
-The checked-in suite has 17 MSTest methods: two math, two battle, four ship, and nine ship-organization tests. The original `TODO.md` claimed 9 passing tests; all 17 passed on 2026-11-30. Visible tests do not cover planet ownership transfer, capture eligibility, weekly renaming, or the broader turn loop.
+The checked-in suite has 28 MSTest methods: two math, two battle, four ship, nine ship-organization, and eleven capture tests. The original `TODO.md` claimed 9 passing tests; all 28 passed on 2026-11-30. Visible tests do not cover weekly renaming or the broader interactive turn loop.
 
 **Evidence:** `SpaceFleetTests\SpaceMathsTests.vb`, `SpaceFleetTests\SpaceBattleTests.vb`, `SpaceFleetTests\Ships\ShipTests.vb`, `SpaceFleetTests\Ships\ShipOrgUnitTests.vb`.
 
@@ -64,10 +64,9 @@ The 2026-11-30 build produced three warnings: `ResearchBonus` and `ProductionBon
 
 ## Recommended implementation order
 
-1. Decide the open capture rules, then test arrival, eligibility, ownership transfer, and interruption boundaries.
-2. Implement weekly rename with a test proving the design and sibling ships remain unchanged.
-3. Introduce output abstraction incrementally through one vertical path and use it to eliminate interactive blocking from focused tests.
-4. Reassess broader state encapsulation and random-number injection based on failures or new feature needs rather than undertaking an unbounded refactor.
+1. Implement weekly rename with a test proving the design and sibling ships remain unchanged.
+2. Introduce output abstraction incrementally through one vertical path and use it to eliminate interactive blocking from focused tests.
+3. Reassess broader state encapsulation and random-number injection based on failures or new feature needs rather than undertaking an unbounded refactor.
 
 ## Validation baseline
 
@@ -78,4 +77,4 @@ dotnet build SpaceFleet.slnx
 dotnet test SpaceFleet.slnx
 ```
 
-On 2026-11-30, the build succeeded and all 17 tests passed. A preceding build reported the three warnings noted above. The SDK was installed at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH` in that environment. Re-run these commands after changes.
+On 2026-11-30, the build succeeded and all 28 tests passed. A build reported the three warnings noted above. The SDK was installed at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH` in that environment. Re-run these commands after changes.

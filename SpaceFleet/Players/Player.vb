@@ -65,9 +65,19 @@
 
     Public Function HasInTerritory(S As ShipOrgUnit) As Boolean
 
-        Return TerritoryBegin <= S.Location AndAlso S.Location <= TerritoryEnd
+        Return Planets.Count > 0 AndAlso TerritoryBegin <= S.Location AndAlso S.Location <= TerritoryEnd
 
     End Function
+
+    Public Sub UpdateTerritoryBounds()
+        If Planets.Count = 0 Then
+            TerritoryBegin = 0
+            TerritoryEnd = 0
+        Else
+            TerritoryBegin = Planets.Min(Function(p) p.Location) - Influence
+            TerritoryEnd = Planets.Max(Function(p) p.Location) + Influence
+        End If
+    End Sub
 
     Public Sub New(Team As Integer, R As Race, HomeStar As Star, InitialPlanets As List(Of Planet), UniversalShips As List(Of ShipOrgUnit))
 
@@ -104,7 +114,7 @@
     Public Function TryBuildShip(AllShips As List(Of ShipOrgUnit)) As Boolean
 
         'Production points have satisfied current build job
-        If (ProductionPoints >= CurrentlyBuilding.Complexity) Then
+        If ConstructionPlanet IsNot Nothing AndAlso (ProductionPoints >= CurrentlyBuilding.Complexity) Then
 
             'Gain the ship by cloning the design into the ship roster
             Dim NewOrg As New ShipOrgUnit(Me, CurrentlyBuilding, AllShips)
@@ -120,7 +130,7 @@
     End Function
 
     Public Overridable Sub Claim(Planet As Planet)
-        Me.Planets.Add(Planet)
+        Planet.Claim(Me)
     End Sub
 
 End Class

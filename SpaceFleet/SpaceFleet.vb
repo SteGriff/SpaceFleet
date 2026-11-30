@@ -65,6 +65,7 @@ Module SpaceFleet
         Dim NewCommsMessages As New List(Of CommsMessage)
         Dim PopulationGrowth As Decimal = 0
         Dim ShipJustBuilt As Boolean = False
+        Dim Capture As New PlanetCapture()
 
         Do Until GameOver
 
@@ -97,8 +98,10 @@ Module SpaceFleet
                 You.Technologies(You.Researching).ImproveAndCheckAdvancement(Totals.TechIncome, You.Technologies)
                 You.Money = CInt(You.Money + (Totals.CashIncome * TaxRate))
 
-                ProcessMovement(AllShips, You, Enemies, Planets, NewCommsMessages)
-                ProcessCombat(AllShips)
+                Capture.BeginWeek(AllShips)
+                ProcessMovement(AllShips, You, Enemies, NewCommsMessages)
+                Dim BattleLocations = ProcessCombat(AllShips)
+                NewReportMessages.AddRange(Capture.ResolveWeek(Planets, Stars, AllShips, BattleLocations))
                 Debug.WriteLine("")
 
                 'Done with weekly jobs
@@ -121,6 +124,12 @@ Module SpaceFleet
                     LastReportMessages = NewReportMessages.Select(Of String)(Function(m) m).ToList()
                     NewReportMessages.Clear()
 
+                End If
+
+                If You.Planets.Count = 0 Then
+                    Console.WriteLine("All of your planets have been lost. Game over.")
+                    PressReturn()
+                    Exit Do
                 End If
 
                 'Initialise turn
@@ -771,7 +780,7 @@ Module SpaceFleet
 
     End Sub
 
-    Private Sub ProcessMovement(AllShips As List(Of ShipOrgUnit), You As Human, Enemies As List(Of Enemy), Planets As List(Of Planet), Messages As List(Of CommsMessage))
+    Private Sub ProcessMovement(AllShips As List(Of ShipOrgUnit), You As Human, Enemies As List(Of Enemy), Messages As List(Of CommsMessage))
 
         For Each S As ShipOrgUnit In AllShips
             S.Moved = False
@@ -807,18 +816,6 @@ Module SpaceFleet
                     Next
                 End If
 
-                'If we have "arrived"
-                If Not S.Moving Then
-
-                    Dim PlanetsHere = Planets.Where(Function(p) (p.Location = S.Location AndAlso p.ClaimableBy(You)))
-                    If PlanetsHere.Count > 0 Then
-                        Dim PlanetToLand = PlanetsHere.FirstOrDefault()
-                        Dim Landing As New PlanetLanding()
-                        Landing.Land(PlanetToLand, S)
-                    End If
-
-                End If
-
                 'Collection modified, drop into Do Loop
                 If CollectionStatus = ShipOrgUnit.CollectionChangeStatus.Changed Then
                     Exit For
@@ -832,9 +829,10 @@ Module SpaceFleet
 
     End Sub
 
-    Private Sub ProcessCombat(AllShips As List(Of ShipOrgUnit))
+    Private Function ProcessCombat(AllShips As List(Of ShipOrgUnit)) As HashSet(Of Integer)
 
         'Now process all combat
+        Dim BattleLocations As New HashSet(Of Integer)
 
         Dim CombatUnits = AllShips.Where(Function(x) (x.Engaged))
 
@@ -843,6 +841,7 @@ Module SpaceFleet
             For Each S In CombatUnits
 
                 'Handle battles
+                BattleLocations.Add(S.Location)
                 Dim Battle As New SpaceBattle(S.Location, AddressOf Console.ReadLine)
                 Battle.Fight(AllShips)
 
@@ -856,7 +855,9 @@ Module SpaceFleet
 
         Loop
 
-    End Sub
+        Return BattleLocations
+
+    End Function
 
     Public Sub NoWaitingDelegate()
         Return

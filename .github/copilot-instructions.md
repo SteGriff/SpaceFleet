@@ -25,10 +25,11 @@ After each successful iteration that builds, commit the completed changes and pu
 ## Architecture
 
 - `SpaceFleet/SpaceFleet.vb` is the console application's entry point and turn controller. It initializes the game, advances weekly economy/research/build/movement/combat, and routes keyboard choices to the management and reporting routines.
-- The game model is organized around players, planets, and ships. `Player` owns planets, technology, ship designs, and ship groups; `Human` and `Enemy` specialize player behavior. Human claims convert generic planets into `MyPlanet` instances, which provide growth, income, and research.
+- The game model is organized around players, planets, and ships. `Player` owns planets, technology, ship designs, and ship groups; `Human` and `Enemy` specialize player behavior. `PlanetCapture` converts newly human-owned generic planets into `MyPlanet` instances and updates galaxy and star references; `MyPlanet` provides growth, income, and research.
 - The galaxy is a one-dimensional integer coordinate line. `IConsoleEntity` lets planets and ship groups share map display and location behavior. `Map` collects those entities and orders them by coordinate for console output.
 - A `Ship` is a design/individual combatant; `ShipOrgUnit` is the movable unit and may contain a fleet. Ship groups update both their owner's roster and the universe-wide ship list. Movement resolves encounters: enemy groups engage, while allied groups can merge. `SpaceBattle` resolves combat among engaged ships.
 - Planet and enemy generation share a `Random` instance passed in from startup. Interactive routines that need input can receive delegates, allowing tests to supply a non-interactive callback.
+- Capture is resolved after movement and combat: uninhabited planets are captured immediately; inhabited planets require an uncontested week held by the same player. Losing the human's last planet ends the game.
 
 ## Repository conventions
 

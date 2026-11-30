@@ -23,6 +23,7 @@
         InitialiseTechnologies(Technologies)
 
         Me.Influence = 1
+        Me.UpdateTerritoryBounds()
         Me.MyMeetings = 0
 
     End Sub
@@ -46,7 +47,7 @@
         DecideResearch()
 
         'Build ships
-        If Age Mod Math.Floor(100 / Ability) = 0 Then
+        If ConstructionPlanet IsNot Nothing AndAlso Age Mod Math.Floor(100 / Ability) = 0 Then
 
             Dim Design = ShipDesigns(0)
             Dim NewOrg = New ShipOrgUnit(Me, Design, AllShips)

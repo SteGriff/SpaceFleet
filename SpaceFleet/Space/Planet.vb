@@ -93,22 +93,34 @@
 
     Public Sub Claim(Claimant As Player)
 
+        If Me.Owner Is Claimant Then
+            Return
+        End If
+
+        If Me.Owner IsNot Nothing Then
+            Dim PreviousOwner = Me.Owner
+            PreviousOwner.Planets.Remove(Me)
+            If PreviousOwner.ConstructionPlanet Is Me Then
+                PreviousOwner.ConstructionPlanet = PreviousOwner.Planets.FirstOrDefault()
+            End If
+            If PreviousOwner.FeederPlanet Is Me Then
+                PreviousOwner.FeederPlanet = PreviousOwner.Planets.FirstOrDefault()
+            End If
+            PreviousOwner.UpdateTerritoryBounds()
+        End If
+
         'Set planet owner
         Me.Owner = Claimant
         Claimant.Planets.Add(Me)
+        If Claimant.ConstructionPlanet Is Nothing Then
+            Claimant.ConstructionPlanet = Me
+        End If
 
         If Me.Population = 0 Then
             Me.PopulateSparsely()
         End If
 
-        'Change race territory and pass out
-        If Me.Location - Claimant.Influence < Claimant.TerritoryBegin Then
-            Claimant.TerritoryBegin = Me.Location - Claimant.Influence
-        End If
-
-        If Me.Location + Claimant.Influence > Claimant.TerritoryEnd Then
-            Claimant.TerritoryEnd = Me.Location + Claimant.Influence
-        End If
+        Claimant.UpdateTerritoryBounds()
 
     End Sub
 
@@ -118,7 +130,7 @@
             Return True
         End If
 
-        Return Me.Owner.Name <> Claimant.Name
+        Return Me.Owner.Team <> Claimant.Team
 
     End Function
 

@@ -1,14 +1,10 @@
 # Spec: Planet capture on arrival
 
-**Status:** Open feature; capture rules need product decisions.
+**Status:** Implemented.
 
 ## Problem
 
-The TODO proposes beginning capture when a ship stops moving at a non-friendly planet and asks whether uninhabited planets are captured instantly. Current `ProcessMovement` invokes `PlanetLanding.Land` on arrival at a claimable planet. That routine presents a landing, treats conquest as successful, and calls `Planet.Claim`; it does not model a capture duration or contest.
-
-## Goal
-
-Define and implement a predictable arrival-to-ownership flow for eligible planets. Ensure ownership and roster state changes happen once, at the agreed capture completion point.
+The original landing flow claimed planets immediately, before resolving space combat, and did not update the former owner's roster. Capture now has explicit timing, interruption, ownership-transfer, and reporting rules.
 
 ## Acceptance criteria
 
@@ -16,20 +12,16 @@ Define and implement a predictable arrival-to-ownership flow for eligible planet
 - An arrived unit at an eligible non-friendly planet enters the agreed capture flow.
 - A planet cannot be claimed multiple times by repeated turn processing.
 - On successful capture, planet ownership, both players' planet rosters, and territory bounds are consistent.
-- Failed, interrupted, or contested captures leave ownership unchanged and produce an understandable report/message.
-- Add deterministic tests for empty, friendly, enemy-owned, and arrival/pass-through cases according to the final rules.
+- Interrupted or contested captures leave ownership unchanged and produce an understandable report/message.
+- Deterministic tests cover empty, friendly, enemy-owned, and arrival/pass-through cases.
 
-## Decisions required before behavior is finalized
+## Implemented rules
 
-- Is capture immediate on arrival, or does it take one or more turns?
-- Is an uninhabited planet instant to capture? Does an inhabited enemy planet require combat, a garrison check, or any other condition?
-- Can a ship group capture while engaged, and does movement away interrupt capture?
-- Which unit types/groups can capture; are multiple arriving groups combined?
-- Should an allied planet ever be considered eligible? Current `ClaimableBy` defines eligibility by owner/name, so clarify this if requirements differ.
-- What are the exact user-visible messages and when should the landing prompt wait for input?
-
-## Scope and constraints
-
-- Separate eligibility, capture state/rules, ownership mutation, and presentation sufficiently to test the rule without interactive console input.
-- Preserve current direct landing behavior until the open rules are decided; this document does not silently choose an instant or delayed-capture model.
-- Review `Planet.Claim` for transfer behavior: it assigns the new owner and adds to the claimant's planet list, but does not currently remove the planet from a previous owner's list.
+- Both human and enemy units can capture unowned or opposing-team planets, not planets belonging to their team.
+- Resolve movement and combat before capture. Hostile survivors at a planet block capture.
+- Uninhabited planets are captured immediately. An inhabited planet requires one full uncontested week of occupation by the same player; another of that player's ships may take over.
+- Occupation continuity is checked at the start and end of each weekly movement phase. An absence, a hostile ship at the start or end, or a battle at the coordinate interrupts progress. Once the battle is won, a new occupation may begin.
+- When multiple eligible planets share a coordinate, each unit targets the first eligible planet in galaxy order. After it is captured, the next may be targeted on a subsequent week.
+- Capture messages appear in the weekly report, including starts, interruptions, blocking, and completion.
+- Transfers update planet rosters and territory. A lost construction or feeder planet is replaced by another owned planet if available. A player with no planets cannot build ships; loss of the human's last planet ends the game.
+- When a human captures a generic planet, it is converted to `MyPlanet` and the galaxy, star, owner roster, and construction/feeder references are updated.

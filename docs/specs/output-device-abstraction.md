@@ -28,11 +28,11 @@ Make user-facing I/O replaceable while keeping game rules independent of termina
 
 ## Initial investigation
 
-Direct `Console` usage appears in the main module, battle, landing, ship/planet drawing, race rendering, and menus. `SpaceBattle` accepts a read-line delegate, and report methods accept a wait action, but other paths still use static console operations. Inventory call sites before choosing interface boundaries.
+Direct `Console` usage appears in the main module, battle, ship/planet drawing, race rendering, and menus. `SpaceBattle` accepts a read-line delegate, and report methods accept a wait action, but other paths still use static console operations. Planet capture reports through weekly messages. Inventory call sites before choosing interface boundaries.
 
 ## Migration approach
 
 1. Define the minimal I/O operations required by a focused use case and test them with a fake.
-2. Move one vertical path (for example report or landing) behind the interface.
+2. Move one vertical path (for example report or battle) behind the interface.
 3. Keep the interactive behavior intact; add a plain redirected-output implementation.
 4. Migrate remaining direct I/O in small batches, removing obsolete seams when their replacements are fully wired.

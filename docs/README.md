@@ -27,4 +27,4 @@ See [assessment.md](assessment.md) for observed gaps, risks, priority, and evide
 
 Before implementing a spec, inspect its current behavior and callers, keep the change narrow, and add focused regression tests for changed behavior. Update the spec or TODO link if scope or decisions change. Do not mark a behavior as implemented solely because a document or test exists.
 
-On 2026-11-30, the solution built and all 17 tests passed using the installed .NET 10 SDK. A preceding build reported three warnings. In that environment, the SDK was available at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH`.
+On 2026-11-30, the solution built and all 28 tests passed using the installed .NET 10 SDK. A build reported three existing warnings. In that environment, the SDK was available at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH`.
