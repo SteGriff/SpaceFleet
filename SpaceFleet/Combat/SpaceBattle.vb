@@ -9,6 +9,7 @@
     Dim Age As Integer
     Dim Location As Integer
     Dim WaitForInput As Func(Of String)
+    Private ReadOnly ShowWaitPrompts As Boolean
 
     Dim AlliesDamageDealt(3) As Integer
     Dim EnemyDamageDealt(3) As Integer
@@ -27,10 +28,11 @@
         End Get
     End Property
 
-    Public Sub New(Location As Integer, ReadLineDelegate As Func(Of String))
+    Public Sub New(Location As Integer, ReadLineDelegate As Func(Of String), Optional ShowWaitPrompts As Boolean = True)
         Age = 0
         Me.Location = Location
         Me.WaitForInput = ReadLineDelegate
+        Me.ShowWaitPrompts = ShowWaitPrompts
 
     End Sub
 
@@ -40,13 +42,13 @@
         Console.WriteLine()
 
         Console.Write("--------- ")
-        Console.ForegroundColor = ConsoleColor.Red
+        If Not OperatingSystem.IsBrowser() Then Console.ForegroundColor = ConsoleColor.Red
         Console.Write("RED ALERT")
         ResetConsole()
         Console.WriteLine(" --------")
 
         Console.WriteLine()
-        Console.ForegroundColor = ConsoleColor.Red
+        If Not OperatingSystem.IsBrowser() Then Console.ForegroundColor = ConsoleColor.Red
         Console.WriteLine("  Units entering combat!")
         ResetConsole()
 
@@ -54,7 +56,7 @@
         TabbedTeamList(Hostiles, "Hostile forces")
 
         Console.WriteLine()
-        Console.WriteLine("Press return")
+        If ShowWaitPrompts Then Console.WriteLine("Press return")
         WaitForInput()
         ClearConsole()
 
@@ -72,7 +74,7 @@
         Console.WriteLine()
 
         Console.Write("--------- ")
-        Console.ForegroundColor = ConsoleColor.Red
+        If Not OperatingSystem.IsBrowser() Then Console.ForegroundColor = ConsoleColor.Red
         Console.Write("BATTLE")
         ResetConsole()
         Console.WriteLine(" --------")
@@ -132,7 +134,7 @@
             End If
 
             Console.WriteLine()
-            Console.WriteLine("Press return")
+            If ShowWaitPrompts Then Console.WriteLine("Press return")
             WaitForInput()
 
             'This is like a manual For loop

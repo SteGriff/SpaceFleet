@@ -9,7 +9,7 @@ Notes on little touches to implement, and ideas for how to do some of the big fe
  
 ## Unit tests
 
-The original note says there are **9** passing tests. On 2026-11-30, all **28** checked-in MSTest methods passed.
+The original note says there are **9** passing tests. On 2026-11-30, all **31** checked-in MSTest methods passed.
 Spec: [test-suite baseline](docs/specs/test-suite-baseline.md)
 
 ## Planet capture

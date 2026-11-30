@@ -153,7 +153,9 @@
 
         Target.HP -= BestDamage
 
-        Threading.Thread.Sleep(500)
+        If Not OperatingSystem.IsBrowser() Then
+            Threading.Thread.Sleep(500)
+        End If
         Console.WriteLine("  ...{0} dealt {1} damage!", BestWeapon.ToString(), BestDamage)
 
         If (Target.NoHealth) Then
@@ -182,7 +184,7 @@
 
         If TypeOf Me.Owner Is Human Then
             ResetConsole()
-        Else
+        ElseIf Not OperatingSystem.IsBrowser() Then
             Console.ForegroundColor = Me.Owner.Race.Colour
         End If
 

@@ -1,6 +1,6 @@
 # Spec: Output device abstraction
 
-**Status:** Open architecture improvement.
+**Status:** Partially addressed by the browser terminal; general output abstraction remains open.
 
 ## Problem
 
@@ -8,7 +8,7 @@ The TODO requests distinct interactive-console and stdout output devices, with r
 
 ## Goal
 
-Make user-facing I/O replaceable while keeping game rules independent of terminal APIs. Support an interactive terminal implementation and a plain stdout/non-interactive implementation; leave web as a possible future consumer, not an implementation requirement.
+Make user-facing I/O replaceable while keeping game rules independent of terminal APIs. Support an interactive terminal implementation and a plain stdout/non-interactive implementation alongside the existing browser terminal.
 
 ## Acceptance criteria
 
@@ -24,11 +24,11 @@ Make user-facing I/O replaceable while keeping game rules independent of termina
 - Keep orchestration/presentation in `SpaceFleet.vb` and move game rules/state changes into model classes.
 - Prefer a small capability-oriented interface and explicit injection over a global static output singleton.
 - Preserve testability seams already present, such as wait/input delegates, while consolidating them where useful.
-- Avoid introducing a web target, network protocol, dependency injection framework, or elaborate formatting framework in this work.
+- Avoid introducing a network protocol, dependency injection framework, or elaborate formatting framework in this work.
 
 ## Initial investigation
 
-Direct `Console` usage appears in the main module, battle, ship/planet drawing, race rendering, and menus. `SpaceBattle` accepts a read-line delegate, and report methods accept a wait action, but other paths still use static console operations. Planet capture reports through weekly messages. Inventory call sites before choosing interface boundaries.
+Direct `Console` usage appears in the main module, battle, ship/planet drawing, race rendering, and menus. `WebGameSession` accepts line-oriented input and provides text output for the WebAssembly host, but captures battle output by temporarily changing process-global `Console.Out`; it is not the general I/O abstraction envisioned here. `SpaceBattle` accepts a read-line delegate, and report methods accept a wait action. Inventory remaining call sites before choosing interface boundaries.
 
 ## Migration approach
 

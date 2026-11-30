@@ -34,11 +34,13 @@
     End Sub
 
     Public Sub ResetConsole()
+        If OperatingSystem.IsBrowser() Then Return
         Console.ForegroundColor = ConsoleColor.Gray
         Console.BackgroundColor = ConsoleColor.Black
     End Sub
 
     Public Sub InvertConsole()
+        If OperatingSystem.IsBrowser() Then Return
         Console.ForegroundColor = ConsoleColor.Black
         Console.BackgroundColor = ConsoleColor.Gray
     End Sub

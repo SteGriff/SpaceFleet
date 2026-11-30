@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="SpaceFleet.Browser.Core/SpaceFleet.Browser.Core.vbproj" />
+  <Project Path="SpaceFleet.Web/SpaceFleet.Web.csproj" />
   <Project Path="SpaceFleet/SpaceFleet.vbproj" />
   <Project Path="SpaceFleetTests/SpaceFleetTests.vbproj" />
 </Solution>

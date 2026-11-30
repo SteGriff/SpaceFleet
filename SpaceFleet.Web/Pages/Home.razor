@@ -1,0 +1,75 @@
+@page "/"
+@using System.Text
+@using SpaceFleet
+@inject IJSRuntime JS
+
+<PageTitle>Space Fleet</PageTitle>
+
+<main class="terminal">
+    <header>
+        <h1>SPACE FLEET</h1>
+        <p>A one-dimensional space strategy game</p>
+    </header>
+
+    <div class="screen" @ref="screen" aria-label="Game transcript" role="log" aria-live="polite">
+        <pre>@transcript.ToString()</pre>
+    </div>
+
+    <form class="command" @onsubmit="Submit" @onsubmit:preventDefault>
+        <label for="command-input">&gt;</label>
+        <input id="command-input" @ref="commandInput" @bind="input" @bind:event="oninput"
+               aria-label="Game command" autocomplete="off" maxlength="120" spellcheck="false" />
+        <button type="submit">Enter</button>
+    </form>
+    <p class="hint">Type a command or number and press Enter. Press Enter with an empty command to cancel.</p>
+</main>
+
+@code {
+    private readonly StringBuilder transcript = new("Welcome to Space Fleet!\nEnter your race name:\n");
+    private WebGameSession? game;
+    private string input = "";
+    private ElementReference screen;
+    private ElementReference commandInput;
+    private bool scrollPending = true;
+    private bool focusPending = true;
+
+    private void Submit()
+    {
+        var command = input;
+        input = "";
+        transcript.Append("> ").AppendLine(command);
+
+        if (game is null)
+        {
+            if (string.IsNullOrWhiteSpace(command))
+            {
+                transcript.AppendLine("Enter a race name:");
+            }
+            else
+            {
+                game = new WebGameSession(command);
+                transcript.Append(game.OpeningText);
+            }
+        }
+        else
+        {
+            transcript.Append(game.Submit(command));
+        }
+        scrollPending = true;
+        focusPending = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (scrollPending)
+        {
+            await JS.InvokeVoidAsync("spaceFleet.scrollToBottom", screen);
+            scrollPending = false;
+        }
+        if (focusPending)
+        {
+            await commandInput.FocusAsync();
+            focusPending = false;
+        }
+    }
+}

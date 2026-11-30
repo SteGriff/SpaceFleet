@@ -2,7 +2,7 @@
 
 **Prepared:** 2026-11-30
 
-**Scope:** Repository structure, `TODO.md`, project instructions, current application/model boundaries, and checked-in tests. This is a source review, not a full runtime audit. On 2026-11-30, the solution built and all 28 tests passed using the installed .NET 10 SDK; a build reported three existing warnings.
+**Scope:** Repository structure, `TODO.md`, project instructions, current application/model boundaries, and checked-in tests. This is a source review, not a full runtime audit. On 2026-11-30, the solution built and all 31 tests passed using the installed .NET 10 SDK; a build reported three existing warnings.
 
 ## Executive summary
 
@@ -24,7 +24,7 @@ The disband/movement fix prevents stationary siblings from immediately re-mergin
 
 ### High: non-interactive testing is obstructed by static console access
 
-Many user-facing operations use `Console` directly, including clear/color/cursor behavior, rendering, prompts, and reads. Existing seams (for example a wait action for reports and a read delegate for battle) are local and inconsistent. This makes tests vulnerable to blocking input and global console state, and complicates any non-terminal output target.
+Many user-facing operations use `Console` directly, including clear/color/cursor behavior, rendering, prompts, and reads. The browser terminal uses a line-oriented session and a battle input delegate, but temporarily redirects process-global `Console.Out` to capture combat output. The general output abstraction remains incomplete, and the browser and console turn orchestration must be kept consistent.
 
 **Evidence:** direct console calls in `SpaceFleet\SpaceFleet.vb`, `SpaceFleet\Combat\SpaceBattle.vb`, `SpaceFleet\Ships\ShipOrgUnit.vb`, `SpaceFleet\Ships\Ship.vb`, `SpaceFleet\Space\Planet.vb`, and `SpaceFleet\Players\Race.vb`.
 
@@ -36,7 +36,7 @@ The requirement correctly distinguishes a ship's designation from `DesignName`, 
 
 ### Medium: test inventory and confidence are unclear
 
-The checked-in suite has 28 MSTest methods: two math, two battle, four ship, nine ship-organization, and eleven capture tests. The original `TODO.md` claimed 9 passing tests; all 28 passed on 2026-11-30. Visible tests do not cover weekly renaming or the broader interactive turn loop.
+The checked-in suite has 31 MSTest methods: two math, two battle, four ship, nine ship-organization, eleven capture, and three browser-session tests. The original `TODO.md` claimed 9 passing tests; all 31 passed on 2026-11-30. Visible tests do not cover weekly renaming or the broader interactive console turn loop.
 
 **Evidence:** `SpaceFleetTests\SpaceMathsTests.vb`, `SpaceFleetTests\SpaceBattleTests.vb`, `SpaceFleetTests\Ships\ShipTests.vb`, `SpaceFleetTests\Ships\ShipOrgUnitTests.vb`.
 
@@ -77,4 +77,4 @@ dotnet build SpaceFleet.slnx
 dotnet test SpaceFleet.slnx
 ```
 
-On 2026-11-30, the build succeeded and all 28 tests passed. A build reported the three warnings noted above. The SDK was installed at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH` in that environment. Re-run these commands after changes.
+On 2026-11-30, the build succeeded and all 31 tests passed. A build reported the three warnings noted above. The SDK was installed at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH` in that environment. Re-run these commands after changes.

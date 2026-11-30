@@ -1,6 +1,6 @@
 # Space Fleet
 
-Space Fleet is a tongue-in-cheek, console-based 4X strategy game about conquering a galaxy. Players manage planets, research technologies, build ships and fleets, issue movement orders, and fight space battles. The game world is a one-dimensional number line, with Earth at coordinate 0.
+Space Fleet is a tongue-in-cheek 4X strategy game about conquering a galaxy, playable in a console or a browser terminal. Players manage planets, research technologies, build ships and fleets, issue movement orders, and fight space battles. The game world is a one-dimensional number line, with Earth at coordinate 0.
 
 The project is written in Visual Basic and targets .NET 10. Install the .NET 10 SDK to build and run it.
 
@@ -12,6 +12,24 @@ From the repository root:
 dotnet build SpaceFleet.slnx
 dotnet run --project SpaceFleet\SpaceFleet.vbproj
 ```
+
+## Browser and static hosting
+
+The standalone browser project runs the game locally in WebAssembly; no game server is required. Type commands or numbers and press Enter. Refreshing the page starts a new game; saving is not yet supported. Ship design is still a placeholder, as in the console version.
+
+Run locally:
+
+```powershell
+dotnet run --project SpaceFleet.Web\SpaceFleet.Web.csproj
+```
+
+Publish a static site:
+
+```powershell
+dotnet publish SpaceFleet.Web\SpaceFleet.Web.csproj -c Release
+```
+
+Upload the **contents** of `SpaceFleet.Web\bin\Release\net10.0\publish\wwwroot` to any static web host. The site uses relative paths and can be hosted at a subdirectory URL ending in `/`. Serve it over HTTP(S), not `file://`; the host must serve `.wasm` as `application/wasm` and `.js` as JavaScript.
 
 ## Tests
 

@@ -100,7 +100,7 @@ Module SpaceFleet
 
                 Capture.BeginWeek(AllShips)
                 ProcessMovement(AllShips, You, Enemies, NewCommsMessages)
-                Dim BattleLocations = ProcessCombat(AllShips)
+                Dim BattleLocations = ProcessCombat(AllShips, AddressOf Console.ReadLine)
                 NewReportMessages.AddRange(Capture.ResolveWeek(Planets, Stars, AllShips, BattleLocations))
                 Debug.WriteLine("")
 
@@ -780,7 +780,7 @@ Module SpaceFleet
 
     End Sub
 
-    Private Sub ProcessMovement(AllShips As List(Of ShipOrgUnit), You As Human, Enemies As List(Of Enemy), Messages As List(Of CommsMessage))
+    Friend Sub ProcessMovement(AllShips As List(Of ShipOrgUnit), You As Human, Enemies As List(Of Enemy), Messages As List(Of CommsMessage))
 
         For Each S As ShipOrgUnit In AllShips
             S.Moved = False
@@ -829,7 +829,8 @@ Module SpaceFleet
 
     End Sub
 
-    Private Function ProcessCombat(AllShips As List(Of ShipOrgUnit)) As HashSet(Of Integer)
+    Friend Function ProcessCombat(AllShips As List(Of ShipOrgUnit), WaitForInput As Func(Of String),
+                                  Optional ShowWaitPrompts As Boolean = True) As HashSet(Of Integer)
 
         'Now process all combat
         Dim BattleLocations As New HashSet(Of Integer)
@@ -842,7 +843,7 @@ Module SpaceFleet
 
                 'Handle battles
                 BattleLocations.Add(S.Location)
-                Dim Battle As New SpaceBattle(S.Location, AddressOf Console.ReadLine)
+                Dim Battle As New SpaceBattle(S.Location, WaitForInput, ShowWaitPrompts)
                 Battle.Fight(AllShips)
 
                 'Collection modified, so we can't continue
