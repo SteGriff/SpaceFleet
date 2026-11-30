@@ -18,6 +18,10 @@ dotnet test SpaceFleetTests\SpaceFleetTests.vbproj --filter "FullyQualifiedName~
 
 There is no separate lint command configured.
 
+## Iteration workflow
+
+After each successful iteration that builds, commit the completed changes and push them to the remote. Run the relevant tests before committing.
+
 ## Architecture
 
 - `SpaceFleet/SpaceFleet.vb` is the console application's entry point and turn controller. It initializes the game, advances weekly economy/research/build/movement/combat, and routes keyboard choices to the management and reporting routines.
