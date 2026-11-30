@@ -99,6 +99,169 @@ Namespace SpaceFleet.Tests
 
         End Sub
 
+        <TestMethod()>
+        Public Sub MergeUpdatesRostersAndShipLinks()
+            Dim AllUnits As New List(Of ShipOrgUnit)()
+            Dim ThePlayer = GetTestPlayer(AllUnits)
+            Dim Receiver = ThePlayer.ShipOrgs.Single()
+            Dim Arriving As New ShipOrgUnit(ThePlayer, GetTestShip(), AllUnits)
+            Dim ArrivingShip = Arriving.Ships.Single()
+
+            Receiver.Location = 1
+            Receiver.Destination = 1
+            Arriving.Location = 0
+            Arriving.Destination = 1
+            Arriving.Move(AllUnits)
+
+            Assert.AreEqual(1, AllUnits.Count)
+            Assert.AreEqual(1, ThePlayer.ShipOrgs.Count)
+            Assert.AreSame(Receiver, ThePlayer.ShipOrgs.Single())
+            Assert.AreSame(Receiver, ArrivingShip.OrgUnit)
+            Assert.IsTrue(Receiver.Ships.Contains(ArrivingShip))
+
+            ArrivingShip.Die(AllUnits)
+            Assert.AreEqual(1, Receiver.Size)
+            Assert.AreEqual(1, AllUnits.Count)
+            Assert.AreEqual(1, ThePlayer.ShipOrgs.Count)
+        End Sub
+
+        <TestMethod()>
+        Public Sub DisbandedShipsRemainSeparateWhenOneMovesAway()
+            Dim AllUnits As New List(Of ShipOrgUnit)()
+            Dim ThePlayer = GetTestPlayer(AllUnits)
+            Dim Fleet = ThePlayer.ShipOrgs.Single()
+            Dim Arriving As New ShipOrgUnit(ThePlayer, GetTestShip(), AllUnits)
+
+            Fleet.Location = 1
+            Fleet.Destination = 1
+            Arriving.Location = 0
+            Arriving.Destination = 1
+            Arriving.Move(AllUnits)
+            Dim OriginalShips = Fleet.Ships.ToList()
+            Fleet.DisbandFleet(AllUnits)
+
+            Dim Departing = AllUnits.Single(Function(unit) unit IsNot Fleet)
+
+            Fleet.Move(AllUnits)
+            Departing.Move(AllUnits)
+            Assert.AreEqual(2, AllUnits.Count)
+            Assert.AreEqual(2, ThePlayer.ShipOrgs.Count)
+
+            Departing.Destination = 5
+
+            'The stationary unit is processed before the departing unit.
+            Fleet.Move(AllUnits)
+            Departing.Move(AllUnits)
+
+            Assert.AreEqual(2, AllUnits.Count)
+            Assert.AreEqual(2, ThePlayer.ShipOrgs.Count)
+            Assert.IsTrue(AllUnits.All(Function(unit) unit.Size = 1 AndAlso Not unit.IsFleet))
+            Assert.IsTrue(OriginalShips.All(Function(ship) AllUnits.Contains(ship.OrgUnit) AndAlso ship.OrgUnit.Ships.Contains(ship)))
+            Assert.AreEqual(1, Fleet.Location)
+            Assert.AreEqual(3, Departing.Location)
+
+            Departing.Move(AllUnits)
+            Assert.AreEqual(5, Departing.Location)
+            Assert.AreEqual(2, AllUnits.Count)
+
+            Departing.Destination = 1
+            Departing.Move(AllUnits)
+            Departing.Move(AllUnits)
+            Assert.AreEqual(1, AllUnits.Count)
+            Assert.AreEqual(1, ThePlayer.ShipOrgs.Count)
+            Assert.AreEqual(2, Fleet.Size)
+            Assert.IsTrue(OriginalShips.All(Function(ship) ship.OrgUnit Is Fleet))
+        End Sub
+
+        <TestMethod()>
+        Public Sub UnrelatedStationaryShipsCanStillMerge()
+            Dim AllUnits As New List(Of ShipOrgUnit)()
+            Dim ThePlayer = GetTestPlayer(AllUnits)
+            Dim First = ThePlayer.ShipOrgs.Single()
+            Dim Second As New ShipOrgUnit(ThePlayer, GetTestShip(), AllUnits)
+
+            First.Destination = First.Location
+            Second.Destination = Second.Location
+            First.Move(AllUnits)
+
+            Assert.AreEqual(1, AllUnits.Count)
+            Assert.AreEqual(1, ThePlayer.ShipOrgs.Count)
+            Assert.AreEqual(2, AllUnits.Single().Size)
+        End Sub
+
+        <TestMethod()>
+        Public Sub ThreeShipFleetStaysDisbandedWhileStationary()
+            Dim AllUnits As New List(Of ShipOrgUnit)()
+            Dim ThePlayer = GetTestPlayer(AllUnits)
+            Dim Fleet = ThePlayer.ShipOrgs.Single()
+            Fleet.Location = 1
+            Fleet.Destination = 1
+
+            For Index = 1 To 2
+                Dim Arriving As New ShipOrgUnit(ThePlayer, GetTestShip(), AllUnits)
+                Arriving.Location = 0
+                Arriving.Destination = 1
+                Arriving.Move(AllUnits)
+            Next
+
+            Dim OriginalShips = Fleet.Ships.ToList()
+            Fleet.DisbandFleet(AllUnits)
+            For Each Unit In AllUnits.ToList()
+                Unit.Move(AllUnits)
+            Next
+
+            Assert.AreEqual(3, AllUnits.Count)
+            Assert.AreEqual(3, ThePlayer.ShipOrgs.Count)
+            Assert.IsTrue(AllUnits.All(Function(unit) unit.Size = 1 AndAlso ThePlayer.ShipOrgs.Contains(unit)))
+            Assert.IsTrue(OriginalShips.All(Function(ship) AllUnits.Contains(ship.OrgUnit) AndAlso ship.OrgUnit.Ships.Contains(ship)))
+        End Sub
+
+        <TestMethod()>
+        Public Sub AlliedShipsWithDifferentOwnersRemainSeparate()
+            Dim AllUnits As New List(Of ShipOrgUnit)()
+            Dim FirstPlayer = GetTestPlayer(AllUnits)
+            Dim SecondPlayer = GetTestPlayer(AllUnits)
+            Dim First = FirstPlayer.ShipOrgs.Single()
+            Dim Second = SecondPlayer.ShipOrgs.Single()
+            Dim SecondShip = Second.Ships.Single()
+
+            First.Location = 1
+            First.Destination = 1
+            Second.Location = 0
+            Second.Destination = 1
+            Second.Move(AllUnits)
+
+            Assert.AreEqual(2, AllUnits.Count)
+            Assert.AreSame(First, FirstPlayer.ShipOrgs.Single())
+            Assert.AreSame(Second, SecondPlayer.ShipOrgs.Single())
+            Assert.AreSame(SecondPlayer, SecondShip.Owner)
+            Assert.AreSame(Second, SecondShip.OrgUnit)
+        End Sub
+
+        <TestMethod()>
+        Public Sub AbsorbedUnitDoesNotMergeAgainDuringSameMove()
+            Dim AllUnits As New List(Of ShipOrgUnit)()
+            Dim ThePlayer = GetTestPlayer(AllUnits)
+            Dim Receiver = ThePlayer.ShipOrgs.Single()
+            Dim Arriving As New ShipOrgUnit(ThePlayer, GetTestShip(), AllUnits)
+            Dim Other As New ShipOrgUnit(ThePlayer, GetTestShip(), AllUnits)
+            Dim ArrivingShip = Arriving.Ships.Single()
+
+            Receiver.Location = 1
+            Receiver.Destination = 1
+            Other.Location = 1
+            Other.Destination = 1
+            Arriving.Location = 0
+            Arriving.Destination = 1
+            Arriving.Move(AllUnits)
+
+            Assert.AreEqual(2, AllUnits.Count)
+            Assert.AreEqual(2, ThePlayer.ShipOrgs.Count)
+            Assert.AreSame(Receiver, ArrivingShip.OrgUnit)
+            Assert.AreEqual(1, AllUnits.SelectMany(Function(unit) unit.Ships).Count(Function(ship) ship Is ArrivingShip))
+            Assert.AreEqual(3, AllUnits.Sum(Function(unit) unit.Size))
+        End Sub
+
 
     End Class
 

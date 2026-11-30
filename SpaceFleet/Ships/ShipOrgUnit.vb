@@ -17,6 +17,7 @@ Public Class ShipOrgUnit
     Public Moved As Boolean
 
     Private OldLocation As Integer
+    Private DisbandGroup As Object
 
     Private MyLocation As Integer
     Public Property Location As Integer Implements IConsoleEntity.Location
@@ -238,6 +239,10 @@ Public Class ShipOrgUnit
 
         End If
 
+        If Location <> OldLocation Then
+            DisbandGroup = Nothing
+        End If
+
         Debug.WriteLineIf(Location < 50, String.Format("{0} moved from {1} to {2}sm", Me.Name, OldLocation, Location))
 
         'Check ship interactions - did we pass another ship? Shall we fleet/battle?
@@ -278,7 +283,7 @@ Public Class ShipOrgUnit
         'Base case is we're finished and there are no unprocessed ships
 
         'Any unprocessed, run the function on the subset
-        If UnprocessedShips.Count > 0 Then
+        If UnprocessedShips.Count > 0 AndAlso AllShips.Contains(Me) Then
             'Recursive call, passing in the as-yet unprocessed ships
             ProcessAllInteractions(UnprocessedShips, AllShips)
         End If
@@ -306,7 +311,9 @@ Public Class ShipOrgUnit
 
             ElseIf Location = Destination AndAlso _
                 Location = E.Location AndAlso _
-                IsTeammate(E) Then
+                (DisbandGroup Is Nothing OrElse DisbandGroup IsNot E.DisbandGroup) AndAlso _
+                IsTeammate(E) AndAlso _
+                Owner Is E.Owner Then
 
                 'We have stopped on the same spot as an allied ship
                 ' Join her fleet
@@ -326,7 +333,11 @@ Public Class ShipOrgUnit
 
         'Take all the ships from the other org
         Me.Ships.AddRange(Ally.Ships)
+        For Each Ship As Ship In Ally.Ships
+            Ship.OrgUnit = Me
+        Next
 
+        Ally.Owner.ShipOrgs.Remove(Ally)
         AllShips.Remove(Ally)
 
     End Sub
@@ -346,6 +357,13 @@ Public Class ShipOrgUnit
 
     Public Sub DisbandFleet(AllShips As List(Of ShipOrgUnit))
 
+        If Me.Size <= 1 Then
+            Return
+        End If
+
+        'Units from this disband stay separate until one actually moves.
+        DisbandGroup = New Object()
+
         'Remove ships until only one left in this org
         Do While Me.Size > 1
 
@@ -359,6 +377,7 @@ Public Class ShipOrgUnit
 
             'Create new unit and associate the ship with that
             Dim YourNewOrg As ShipOrgUnit = New ShipOrgUnit(Me, S, AllShips)
+            YourNewOrg.DisbandGroup = DisbandGroup
 
         Loop
 

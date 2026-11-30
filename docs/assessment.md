@@ -2,17 +2,17 @@
 
 **Prepared:** 2026-11-30
 
-**Scope:** Repository structure, `TODO.md`, project instructions, current application/model boundaries, and checked-in tests. This is a source review, not a full runtime audit. On 2026-11-30, the solution built with three warnings and all 11 tests passed using the installed .NET 10 SDK.
+**Scope:** Repository structure, `TODO.md`, project instructions, current application/model boundaries, and checked-in tests. This is a source review, not a full runtime audit. On 2026-11-30, the solution built and all 17 tests passed using the installed .NET 10 SDK; a preceding build reported three warnings.
 
 ## Executive summary
 
-The repository is a small, understandable .NET 10 Visual Basic console game with a solution, working build/test instructions, and some useful deterministic seams. It is not yet well-positioned for autonomous feature work: the TODO mixes bugs, open product questions, and a stale test claim; feature rules are underspecified; state updates span mutable lists; and console APIs are embedded across game and presentation code. The most direct next steps are to reproduce and fix the disband/movement bug, clarify planet capture rules, and add targeted regression tests before larger architectural changes.
+The repository is a small, understandable .NET 10 Visual Basic console game with a solution, build/test instructions, and some useful deterministic seams. Feature rules remain underspecified, state updates span mutable lists, and console APIs are embedded across game and presentation code. The disband/movement bug now has a focused fix and regression tests; the next direct step is to clarify planet capture rules and add targeted coverage before larger architectural changes.
 
 ## Prioritized gaps and risks
 
-### High: fleet membership and registry consistency
+### Addressed: fleet membership and registry consistency
 
-The TODO reports an incorrect one-ship fleet after disbanded members move. `DisbandFleet` creates new org units, while movement can merge them and `Absorb`/`RemoveShip` update several collections. `Absorb` currently removes the absorbed unit from `AllShips` but does not remove it from `Owner.ShipOrgs` or repoint its ships' `OrgUnit` references to the receiving unit. This is a concrete stale-state risk in addition to the reported bug. Existing `DisbandFleetTest` only checks an unmoving two-ship fleet immediately after disband, so it does not cover the reported movement sequence.
+The disband/movement fix prevents stationary siblings from immediately re-merging, synchronizes registries and ship links on merge, and stops an absorbed unit from merging again in the same movement pass. Different-owner allies stay separate to preserve ownership. Regression tests cover these cases, including ship destruction after a merge. Mutable public collections still warrant care in future changes.
 
 **Evidence:** `SpaceFleet\Ships\ShipOrgUnit.vb` (`DisbandFleet`, `Associate`, `Absorb`, `RemoveShip`, movement interaction methods); `SpaceFleetTests\Ships\ShipOrgUnitTests.vb`.
 
@@ -36,7 +36,7 @@ The requirement correctly distinguishes a ship's designation from `DesignName`, 
 
 ### Medium: test inventory and confidence are unclear
 
-The checked-in suite has 11 MSTest methods: two math, two battle, four ship, and three ship-organization tests. The original `TODO.md` claimed 9 passing tests; all 11 passed on 2026-11-30. Visible tests do not cover planet ownership transfer, capture eligibility, the disband movement regression, weekly renaming, or the broader turn loop.
+The checked-in suite has 17 MSTest methods: two math, two battle, four ship, and nine ship-organization tests. The original `TODO.md` claimed 9 passing tests; all 17 passed on 2026-11-30. Visible tests do not cover planet ownership transfer, capture eligibility, weekly renaming, or the broader turn loop.
 
 **Evidence:** `SpaceFleetTests\SpaceMathsTests.vb`, `SpaceFleetTests\SpaceBattleTests.vb`, `SpaceFleetTests\Ships\ShipTests.vb`, `SpaceFleetTests\Ships\ShipOrgUnitTests.vb`.
 
@@ -64,11 +64,10 @@ The 2026-11-30 build produced three warnings: `ResearchBonus` and `ProductionBon
 
 ## Recommended implementation order
 
-1. Reproduce the disband/movement defect; add a regression test before applying a focused fix.
-2. Decide the open capture rules, then test arrival, eligibility, ownership transfer, and interruption boundaries.
-3. Implement weekly rename with a test proving the design and sibling ships remain unchanged.
-4. Introduce output abstraction incrementally through one vertical path and use it to eliminate interactive blocking from focused tests.
-5. Reassess broader state encapsulation and random-number injection based on failures or new feature needs rather than undertaking an unbounded refactor.
+1. Decide the open capture rules, then test arrival, eligibility, ownership transfer, and interruption boundaries.
+2. Implement weekly rename with a test proving the design and sibling ships remain unchanged.
+3. Introduce output abstraction incrementally through one vertical path and use it to eliminate interactive blocking from focused tests.
+4. Reassess broader state encapsulation and random-number injection based on failures or new feature needs rather than undertaking an unbounded refactor.
 
 ## Validation baseline
 
@@ -79,4 +78,4 @@ dotnet build SpaceFleet.slnx
 dotnet test SpaceFleet.slnx
 ```
 
-On 2026-11-30, the build succeeded with the three warnings noted above, and all 11 tests passed. The SDK was installed at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH` in that environment. Re-run these commands after changes.
+On 2026-11-30, the build succeeded and all 17 tests passed. A preceding build reported the three warnings noted above. The SDK was installed at `C:\Program Files\dotnet\dotnet.exe` but was not on `PATH` in that environment. Re-run these commands after changes.

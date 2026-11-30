@@ -4,7 +4,7 @@
 
 ## Current state
 
-The original `TODO.md` note said 9 tests pass. The checked-in suite has 11 methods across the math, battle, ship, and ship-organization tests; all 11 passed on 2026-11-30 using the .NET 10 SDK.
+The original `TODO.md` note said 9 tests pass. The checked-in suite has 17 methods across the math, battle, ship, and ship-organization tests; all 17 passed on 2026-11-30 using the .NET 10 SDK.
 
 ## Goal
 
@@ -23,7 +23,7 @@ Keep the reported test inventory accurate and establish focused automated covera
 - `SpaceMathsTests`: two methods.
 - `SpaceBattleTests`: two methods.
 - `ShipTests`: four methods.
-- `ShipOrgUnitTests`: three methods.
+- `ShipOrgUnitTests`: nine methods.
 
 The snapshot records test locations, not quality or behavioral completeness. Several tests use shared setup in `Mocks.vb`.
 
