@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SpaceFleet/SpaceFleet.vbproj" />
+  <Project Path="SpaceFleetTests/SpaceFleetTests.vbproj" />
+</Solution>

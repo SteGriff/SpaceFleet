@@ -19,7 +19,7 @@ Module SpaceFleet
         Randomiser = New Random()
 
         'Race init
-        Console.WriteLine(vbTab & "Space fleet!" & vbNewLine)
+        Console.WriteLine(vbTab & "Space fleet!" & Environment.NewLine)
         Console.Write("Enter race name: ")
         Dim RaceName As String = Console.ReadLine
 
@@ -582,7 +582,7 @@ Module SpaceFleet
     Sub Readout(ByVal Turn As Integer, You As Player, ByVal Totals As SystemTotals)
 
         Console.Clear()
-        Console.WriteLine(vbNewLine & vbTab & "Week {0} | ¤ {1} | {2}/{3} billion people", _
+        Console.WriteLine(Environment.NewLine & vbTab & "Week {0} | ¤ {1} | {2}/{3} billion people", _
                           Turn, _
                           You.Money, _
                           PopulationFormat(Totals.Population), _
@@ -611,7 +611,7 @@ Module SpaceFleet
     End Function
 
     Private Sub PressReturn()
-        Console.WriteLine(vbNewLine & "Press Return")
+        Console.WriteLine(Environment.NewLine & "Press Return")
         Console.ReadLine()
     End Sub
 

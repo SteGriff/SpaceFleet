@@ -21,3 +21,7 @@ Uninhabited planets captured instantly?
 	This should change designation but not Design Name
 	I.e. Terran drone df12ec -> Terran drone Victory
 	
+## Tech
+
+ + Abstract the output device - one for interactive console, one for stdout, possibility of future options like web. Allow more tests to run properly without interactive console.
+ 

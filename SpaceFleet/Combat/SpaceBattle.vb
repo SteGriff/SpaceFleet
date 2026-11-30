@@ -36,7 +36,7 @@
 
     Private Sub Intro(PlayerTeam As IEnumerable(Of Ship), Hostiles As IEnumerable(Of Ship))
 
-        Console.Clear()
+        ClearConsole()
         Console.WriteLine()
 
         Console.Write("--------- ")
@@ -56,13 +56,19 @@
         Console.WriteLine()
         Console.WriteLine("Press return")
         WaitForInput()
-        Console.Clear()
+        ClearConsole()
 
+    End Sub
+
+    Private Sub ClearConsole()
+        If Not Console.IsOutputRedirected Then
+            Console.Clear()
+        End If
     End Sub
 
     Private Sub Banner(PlayerTeam As IEnumerable(Of Ship), Hostiles As IEnumerable(Of Ship))
 
-        Console.Clear()
+        ClearConsole()
         Console.WriteLine()
 
         Console.Write("--------- ")

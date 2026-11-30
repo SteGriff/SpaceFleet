@@ -1,41 +1,36 @@
 # Space Fleet
 
-(Working title, considering "Hapless Galaxy", or "Unreasonable Space Conquest")
+Space Fleet is a tongue-in-cheek, console-based 4X strategy game about conquering a galaxy. Players manage planets, research technologies, build ships and fleets, issue movement orders, and fight space battles. The game world is a one-dimensional number line, with Earth at coordinate 0.
 
-## Overview and history
+The project is written in Visual Basic and targets .NET 10. Install the .NET 10 SDK to build and run it.
 
-This is a cheap, tongue-in-cheek console game, drawing on Galactic Civilizations II. It's a simplified 4X game of taking over the galaxy by force. It features/will feature ship and planet management, tech research, space battles, and more. The aim is to rid the galaxy of everyone but yourself... I suppose.
+## Build and run
 
-I started writing this on my breaks at KGV College when I was 17, and rediscovered it this year. So I've been working on it, on and off, from 2011. We wrote VB.Net at College, so... sorry about that. But switching languages often keeps you mentally nimble :)
+From the repository root:
 
-### License
+```powershell
+dotnet build SpaceFleet.slnx
+dotnet run --project SpaceFleet\SpaceFleet.vbproj
+```
 
-This is free work in the public domain, licensed under the [UNLICENSE](http://unlicense.org/unlicense)
+## Tests
 
+The tests use MSTest and can be run with:
 
-## The game world
+```powershell
+dotnet test SpaceFleet.slnx
+```
 
-Space Fleet is set in a 1-dimensional universe. Your home planet has position 0 in this world, which stretches out like a nubmer line. This keeps co-ordinates and collisions simple!
+Run a single test by filtering on its method name:
 
-I would like fleet management for allied units occupying the same spot (like fleet markers in GCII).
-
-The player is able to rename their race, and will also be able to rename Earth and Mars.
-
-
-## The science
-
-The science and measurements of this game are completely fictional and non-scientific. I am considering changing the game's unit of distance from parsecs to a joke measurement... "space miles" maybe?
-
-
-## Combat
-
-Units which pass each other during their move step and are enemies will enter a space battle. Any allied units on the same spot will be involved. 
+```powershell
+dotnet test SpaceFleetTests\SpaceFleetTests.vbproj --filter "FullyQualifiedName~SumOfAllLowerIntegers_BaseCase"
+```
 
 ## Teams
 
-The game is considered to be played in two teams; Human and Enemies (Computer). Teams are stored as an `Integer`.
-	
-	Human : 0
-	Enemies : 1
-	
-This means that enemies don't bother each other, just the human player. We can build this out in future.
+The game currently has two teams: Human (`0`) and Enemy (`1`). Enemies only oppose the human player; they do not fight one another.
+
+## License
+
+This work is in the public domain under the [Unlicense](https://unlicense.org/).
